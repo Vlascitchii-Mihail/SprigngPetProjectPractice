@@ -5,6 +5,9 @@ import com.pet.learn_spring.core.configuration.CustomConfigurationProperty;
 import com.pet.learn_spring.core.configuration.CustomRecordProperty;
 import com.pet.learn_spring.core.configuration.yaml_config.YamlConfigurationProperties;
 import com.pet.learn_spring.core.configuration.yaml_config.YamlCustomValue;
+import com.pet.learn_spring.infrastructure.model.Date;
+import com.pet.learn_spring.infrastructure.model.RegistrationData;
+import com.pet.learn_spring.infrastructure.model.Registrations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.PayloadApplicationEvent;
@@ -12,6 +15,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
 import org.springframework.util.unit.DataSize;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -27,6 +31,8 @@ public class FsCommands {
     private final YamlConfigurationProperties yamlConfigurationProperties;
     @Autowired
     private ApplicationEventPublisher eventPublisher;
+    @Autowired
+    private ObjectMapper mapper;
 
     public FsCommands(
             FileSystem fileSystem,
@@ -118,5 +124,20 @@ public class FsCommands {
         return String.format(
                 "Path to '%s' %s exist: ", path, exists ? "does" : "doesn't"
         );
+    }
+
+    @ShellMethod("Print converted JSON from a Java object")
+    public String printJSON() {
+        Registrations testRegistrations = new Registrations(
+                List.of(
+                        new RegistrationData(new Date(2020, "January", 15), 100),
+                        new RegistrationData(new Date(2022, "May", 19), 300),
+                        new RegistrationData(new Date(2022, "September", 26), 500)
+                )
+        );
+
+        System.out.println(mapper);
+        System.out.println(mapper.writeValueAsString(testRegistrations));
+        return mapper.writeValueAsString(testRegistrations);
     }
 }
